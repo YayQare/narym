@@ -46,6 +46,21 @@ $('.top').innerHTML = `
   </nav>
   ${tool('help','Как пользоваться')}
 `;
+const multilingual = document.documentElement.dataset.edition === 'multi';
+// У каждой версии на Pages свой черновик, свои настройки и результаты.
+// В прежней русско-нарымской версии ключи остаются без изменений.
+const storagePrefix = multilingual ? 'narym.multi.' : 'narym.';
+if (location.origin === 'https://yayqare.github.io' && location.pathname.startsWith('/narym/')) {
+  const other = document.createElement('a');
+  other.className = 'other-edition';
+  other.textContent = multilingual ? 'Открыть русско-нарымскую версию' : 'Открыть многоязычную версию';
+  const page = multilingual ? '/narym/narym-ru.html' : '/narym/multi/narym.html';
+  other.href = page;
+  other.addEventListener('click', () => {
+    other.href = page + (document.body.classList.contains('deck') ? '#cards' : '');
+  });
+  $('#help .sheet').append(other);
+}
 const credit = document.createElement('div');
 credit.className = 'credit';
 credit.innerHTML = 'Разработка — <b>Григорий Коротких</b> <i>·</i> <span>АНО «Межэтническая ассоциация «Ильсат» («Душа»)</span>';
@@ -66,10 +81,16 @@ function say(message) {
   toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 3200);
 }
 function readSetting(key, fallback, storage = 'localStorage') {
-  try { return JSON.parse(window[storage].getItem('narym.'+key)) ?? fallback; }
+  try {
+    let value = window[storage].getItem(storagePrefix+key);
+    if (value === null && multilingual && location.protocol === 'file:') {
+      value = window[storage].getItem('narym.'+key);
+    }
+    return JSON.parse(value) ?? fallback;
+  }
   catch { return fallback; }
 }
 function saveSetting(key, value, storage = 'localStorage') {
-  try { window[storage].setItem('narym.'+key, JSON.stringify(value)); return true; }
+  try { window[storage].setItem(storagePrefix+key, JSON.stringify(value)); return true; }
   catch { return false; }
 }

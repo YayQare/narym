@@ -58,7 +58,7 @@ dialog::backdrop{background:#0d302e66}
 .sheet p{margin:10px 0 16px}
 .sheet p:last-child{margin-bottom:0}
 .sheet b{color:var(--green)}
-.guide{display:inline-block;color:var(--green);font-weight:700;text-underline-offset:4px;padding:6px 0}
+.guide,.other-edition{display:block;color:var(--green);font-weight:700;text-underline-offset:4px;padding:9px 0}
 .credit{text-align:center;color:#526f6c;font-size:12px;line-height:1.45;text-wrap:balance;border-top:1px solid var(--line);margin:20px auto 0;padding-top:13px}
 .sheet .credit b{color:#365957}
 .credit i{font-style:normal}

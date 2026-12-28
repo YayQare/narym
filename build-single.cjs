@@ -56,13 +56,13 @@ function build(dir) {
     inlinePdf,
     inlineScript('('+preparePage.toString()+')('+config+');'),
     '</body></html>'
-  ].join('\n');
+  ].join('\n').replace(/^[ \t]+$/gm,'');
   const mime = {woff2:'font/woff2',svg:'image/svg+xml',png:'image/png'};
   page = page.replace(/assets\/[\w-]+\.(woff2|svg|png)/g,
     (name,ext) => 'data:' + mime[ext] + ';base64,' + base64(name));
   if (/ (?:src|href)="(?!data:|#)|url\("(?!data:)/i.test(page))
     throw new Error('Остались ссылки на внешние ресурсы');
-  const result = 'narym-ru.html';
+  const result = pdf.includes('narym-ru-') ? 'narym-ru.html' : 'narym.html';
   fs.writeFileSync(path.join(root,result),page,'utf8');
   console.log(result,Buffer.byteLength(page),'bytes');
 }
@@ -103,3 +103,4 @@ function preparePage(config) {
 }
 
 build(root);
+if (fs.existsSync(path.join(root,'multi','index.html'))) require('./multi/build-single.cjs');
