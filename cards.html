@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6f3">
+  <title>Нарым · Карточки</title>
+  <link rel="icon" href="assets/narym.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/touch.png">
+  <meta name="apple-mobile-web-app-title" content="Нарым">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="cards.css">
+  <script defer src="app.js"></script>
+  <script defer src="words.js"></script>
+  <script defer src="cards.js"></script>
+</head>
+<body class="deck">
+  <main>
+    <header class="top"></header>
+    <section class="practice" aria-label="Тренировка">
+      <div class="settings">
+        <label class="picker">
+          <span id="topic-text">Все темы</span><span data-icon="more"></span>
+          <select id="topic" aria-label="Тема"><option value="">Все темы</option></select>
+        </label>
+        <label class="picker">
+          <span id="mode-text"></span><span data-icon="more"></span>
+          <select id="mode" aria-label="Направление перевода">
+            <option value="sel">Нарымский → Русский</option>
+            <option value="ru">Русский → Нарымский</option>
+          </select>
+        </label>
+      </div>
+      <div class="stack">
+        <article class="panel flashcard" aria-live="polite" aria-atomic="true">
+          <div class="card-top"><span id="category"></span><span id="level"></span></div>
+          <div class="face">
+            <div id="question"></div>
+            <h1 id="word" lang="sel"></h1>
+            <div id="translation" hidden>
+              <div id="answer"></div>
+              <p id="note"></p>
+            </div>
+          </div>
+          <div class="scene" aria-hidden="true"></div>
+        </article>
+      </div>
+      <div class="choices">
+        <button id="flip" class="primary"><span data-icon="reveal"></span>Показать ответ</button>
+        <button id="repeat" class="secondary" hidden><span data-icon="again"></span>Ещё раз</button>
+        <button id="remember" class="primary" hidden><span data-icon="check"></span>Помню</button>
+        <button id="more" class="primary" hidden><span data-icon="again"></span>Повторить набор</button>
+      </div>
+      <div class="summary">
+        <div class="stats">
+          <span id="learned"></span>
+          <button id="progress"><span data-icon="progress"></span>Мой прогресс</button>
+        </div>
+        <div class="meter"><span id="done"></span><span id="review"></span></div>
+        <div class="caption"><span id="learning"></span><span>Черновик набора</span></div>
+      </div>
+      <p role="status" id="no-storage" hidden>Браузер не сохраняет прогресс. Перед закрытием выгрузите его в файл.</p>
+    </section>
+  </main>
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">Как заниматься</h2><button class="tool" data-close aria-label="Закрыть" data-icon="close"></button></div>
+      <p>Прочитайте слово и вспомните перевод. Коснитесь карточки или нажмите «Показать ответ». Сравните свой ответ с переводом.</p>
+      <p><b>«Помню»</b> два раза подряд переводит карточку в выученные. После первого раза она вернётся через несколько заданий. <b>«Ещё раз»</b> начинает серию заново и возвращает карточку раньше.</p>
+      <p>Вверху можно выбрать тему и направление. Переводите с нарымского на русский или с русского на нарымский. Прогресс у направлений общий.</p>
+      <p>В разделе <b>«Мой прогресс»</b> можно посмотреть все слова, открыть любое для повторения и сохранить результаты в файл. Даже после полного прохождения можно повторить набор без сброса статистики.</p>
+      <p>Слова взяты из нарымского словаря и уточнены автором подборки. Набор пока в работе.</p>
+      <a class="guide" href="output/pdf/narym-ru-guide.pdf" target="_blank" rel="noopener">Руководство с примерами (PDF)</a>
+    </div>
+  </dialog>
+  <dialog id="results" aria-labelledby="results-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="results-title">Мой прогресс</h2><button class="tool" data-close aria-label="Закрыть" data-icon="close"></button></div>
+      <div id="totals"></div>
+      <div class="files">
+        <button id="backup" class="secondary"><span data-icon="download"></span>Сохранить JSON</button>
+        <button id="load" class="secondary"><span data-icon="upload"></span>Загрузить JSON</button>
+        <button id="table" class="secondary"><span data-icon="download"></span>Таблица CSV</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="muted">Результаты хранятся в этом браузере. Файл JSON переносит прогресс на другое устройство. CSV содержит все слова и результаты для просмотра в таблице.</p>
+      <p role="status" id="import-info" hidden></p>
+      <div id="confirm" hidden>
+        <button id="accept" class="primary">Заменить прогресс</button>
+        <button id="cancel" class="secondary">Отмена</button>
+      </div>
+      <div id="vocabulary"></div>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

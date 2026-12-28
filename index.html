@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6f3">
+  <title>Нарым · Южноселькупская клавиатура</title>
+  <link rel="icon" href="assets/narym.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/touch.png">
+  <meta name="apple-mobile-web-app-title" content="Нарым">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="keyboard.css">
+  <script defer src="app.js"></script>
+  <script defer src="keyboard.js"></script>
+</head>
+<body class="typing">
+  <main>
+    <header class="top"></header>
+    <section class="panel editor" aria-label="Южноселькупский текст">
+      <div class="writing">
+        <textarea id="text" lang="sel" inputmode="none" autocapitalize="off" autocomplete="off" spellcheck="false" autocorrect="off" aria-label="Поле ввода" aria-placeholder="Начните печатать…"></textarea>
+        <div class="prompt" aria-hidden="true"><span>Начните печатать…</span><span lang="sel">Нагэрле́ квэ́тэмбэлт…</span></div>
+        <output id="count" aria-live="off">0 знаков</output>
+      </div>
+      <div class="editing" role="group" aria-label="Редактирование">
+        <div id="history"></div><div id="clipboard"></div>
+        <button class="tool" id="typeface" title="Шрифт и размер текста" aria-label="Шрифт и размер текста">Аа</button>
+        <button class="tool" id="system" aria-label="Системная клавиатура" title="Системная клавиатура" aria-pressed="false"><span data-icon="keyboard"></span></button>
+        <button class="primary" id="share" title="Поделиться" aria-label="Поделиться"><span data-icon="share"></span><span class="share-label">Поделиться</span></button>
+      </div>
+    </section>
+    <section class="board" aria-label="Нарымская клавиатура"></section>
+    <footer>
+      <span><i></i>Нарымские буквы</span>
+      <span><i></i>Ударение и долгота</span>
+      <span>⇧ дважды — Caps Lock</span>
+    </footer>
+  </main>
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">Как печатать</h2><button class="tool" data-close aria-label="Закрыть" data-icon="close"></button></div>
+      <p>Зелёный ряд дополняет 33 русские буквы нарымскими. У <span class="sample">и̇</span> своя клавиша. Она вводит кириллическую «и» и точку сверху.</p>
+      <p><b>Ударение и долгота.</b> Нажмите жёлтую клавишу после гласной или поставьте курсор сразу за ней. Нажмите ещё раз, чтобы снять знак. Пробел, перенос строки, копирование и отправка объединяют «и» и «у» с макроном в <span class="sample">ӣ, ӯ, Ӣ, Ӯ</span>. В <span class="sample">и̇̄</span> точка остаётся.</p>
+      <p><b>Регистр.</b> Нажмите ⇧ один раз для одной заглавной буквы, дважды подряд для Caps Lock. Ещё одно нажатие вернёт строчные.</p>
+      <p><b>Курсор.</b> Коснитесь текста или используйте стрелки. Удерживайте стрелку или удаление для повтора. Выделить фрагмент можно обычным жестом телефона. Ножницы вырезают выделенное, копирование без выделения берёт весь текст.</p>
+      <p><b>Системная клавиатура.</b> Нажмите значок клавиатуры у кнопки «Поделиться». Тем же значком можно вернуть нарымскую раскладку. Для цифр и пунктуации есть клавиша «123».</p>
+      <p><b>Текст</b> остаётся в текущей вкладке до её закрытия. Кнопка «Поделиться» отправляет весь текст в системное меню. Если оно недоступно, можно скопировать текст.</p>
+      <a class="guide" href="output/pdf/narym-ru-guide.pdf" target="_blank" rel="noopener">Руководство с примерами (PDF)</a>
+    </div>
+  </dialog>
+  <dialog id="fonts" aria-labelledby="font-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="font-title">Шрифт текста</h2><button class="tool" data-close aria-label="Закрыть" data-icon="close"></button></div>
+      <div id="font-options"></div>
+      <label class="size-control">Размер <input type="range" min="19" max="38" step="1" id="size"><output for="size" id="size-label"></output></label>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
