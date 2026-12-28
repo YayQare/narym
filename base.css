@@ -101,3 +101,11 @@ dialog::backdrop{background:#0d302e66}
   nav a{padding:10px 6px}
   .top{padding-inline:1px}
 }
+
+.offline{margin:4px 0 16px;padding:12px 14px;border-radius:14px;background:var(--tint);font-size:14px;line-height:1.4}
+.offline b,.offline span{display:block}
+.offline b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:currentColor}
+.offline span{margin-top:4px;color:#365957}
+.offline:not([data-state=ready]){background:#fff1d4}
+.offline:not([data-state=ready]) b{color:#804814}
+.offline button{margin-top:9px;color:var(--green);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0}

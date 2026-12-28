@@ -1,0 +1,24 @@
+{
+  "name": "Нарым+ · Южноселькупский язык",
+  "short_name": "Нарым+",
+  "lang": "ru",
+  "id": "./narym.html",
+  "start_url": "./narym.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f3",
+  "theme_color": "#f3f6f3",
+  "description": "Пишите по-нарымски и учите слова без интернета. 51 карточка с подсказками на русском, турецком и татарском.",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

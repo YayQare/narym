@@ -50,7 +50,9 @@ const multilingual = document.documentElement.dataset.edition === 'multi';
 // У каждой версии на Pages свой черновик, свои настройки и результаты.
 // В прежней русско-нарымской версии ключи остаются без изменений.
 const storagePrefix = multilingual ? 'narym.multi.' : 'narym.';
-if (location.origin === 'https://yayqare.github.io' && location.pathname.startsWith('/narym/')) {
+const pairedSite = location.pathname.startsWith('/narym/') &&
+  ['yayqare.github.io','localhost','127.0.0.1'].includes(location.hostname);
+if (pairedSite) {
   const other = document.createElement('a');
   other.className = 'other-edition';
   other.textContent = multilingual ? 'Открыть русско-нарымскую версию' : 'Открыть многоязычную версию';
@@ -94,3 +96,91 @@ function saveSetting(key, value, storage = 'localStorage') {
   try { window[storage].setItem(storagePrefix+key, JSON.stringify(value)); return true; }
   catch { return false; }
 }
+
+// Проверяем запись файлов, а не только наличие сети или регистрацию работника.
+(function offlineMode() {
+  if (location.protocol === 'file:') return;
+  const help = document.querySelector('#help');
+  const panel = document.createElement('div');
+  panel.className = 'offline';
+  panel.innerHTML = '<b role="status"></b><span></span><button type="button" hidden>Повторить загрузку</button>';
+  help.querySelector('.sheet-head').after(panel);
+  const status = panel.querySelector('b'), hint = panel.querySelector('span');
+  const retry = panel.querySelector('button');
+  function show(state, title, text) {
+    panel.dataset.state = state;
+    status.textContent = title;
+    hint.textContent = text;
+    retry.hidden = state !== 'failed';
+  }
+  if (!isSecureContext || !('serviceWorker' in navigator)) {
+    show('unsupported','Автономный запуск недоступен','Откройте ссылку в Safari по HTTPS и разрешите хранение данных сайта.');
+    return;
+  }
+  const sw = navigator.serviceWorker;
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  // На Pages обе версии обслуживает один скрипт, в отдельном архиве — свой.
+  const worker = new URL(pairedSite ? '/narym/sw.js' : './sw.js', location.href);
+  let checking = false, connected = false;
+  function reportReady() {
+    show('ready','Готово без интернета', installed ?
+      'Клавиатура, карточки и PDF сохранены на устройстве.' :
+      'В этом браузере всё сохранено. После установки откройте приложение с экрана «Домой» при наличии сети и проверьте эту надпись ещё раз.');
+    if (!connected && !readSetting('offlineNotice',false)) {
+      if (!help.open) say('Готово без интернета');
+      saveSetting('offlineNotice',true);
+    }
+    connected = true;
+  }
+  function verify(active) {
+    return new Promise((resolve,reject) => {
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => {channel.port1.close();reject();}, 60000);
+      channel.port1.onmessage = event => {
+        clearTimeout(timer);
+        channel.port1.close();
+        if (event.data?.ready) resolve(); else reject();
+      };
+      active.postMessage({type:'narym-check'}, [channel.port2]);
+    });
+  }
+  function activated(reg) {
+    const candidate = reg.active || reg.waiting || reg.installing;
+    return new Promise((resolve,reject) => {
+      if (!candidate) {reject(); return;}
+      function check() {
+        if (candidate.state === 'activated') resolve(candidate);
+        else if (candidate.state === 'redundant') reject();
+        else return;
+        candidate.removeEventListener('statechange',check);
+      }
+      candidate.addEventListener('statechange',check);
+      check();
+    });
+  }
+  async function prepare() {
+    if (checking) return;
+    checking = true;
+    if (!connected) show('pending','Сохраняем для работы без сети…','Оставьте приложение открытым до завершения загрузки.');
+    try {
+      // При запуске в авиарежиме уже установленный скрипт доступен без регистрации.
+      let active = sw.controller;
+      if (!active || active.scriptURL !== worker.href) {
+        const reg = await sw.register(worker.href,{updateViaCache:'none'});
+        active = await activated(reg);
+      }
+      await verify(active);
+      reportReady();
+    } catch {
+      connected = false;
+      show('failed','Загрузка не завершена','Проверьте подключение и свободное место, затем повторите загрузку.');
+    } finally { checking = false; }
+  }
+  retry.onclick = prepare;
+  sw.addEventListener('controllerchange',prepare);
+  window.addEventListener('online',prepare);
+  window.addEventListener('pageshow',event=>{if(event.persisted)prepare();});
+  document.querySelectorAll('[data-act="help"]').forEach(b => b.addEventListener('click',prepare));
+  if (installed && navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  prepare();
+})();
